@@ -6,10 +6,17 @@ import cartRoutes from "./modules/cart/cart.routes";
 import ordersRoutes from "./modules/orders/orders.routes";
 import paymentRoutes from "./modules/payment/payment.routes";
 import { errorHandler } from "./errors/errorHandler";
+import cors from "cors";
 
 const PORT = process.env.PORT || 3000;
 
 const app = express();
+
+app.use(
+  cors({
+    origin: ["http://localhost:3000"],
+  }),
+);
 
 app.use(express.json());
 
