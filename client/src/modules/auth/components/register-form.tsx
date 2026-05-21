@@ -15,23 +15,24 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useState } from "react";
 import { validateRegister } from "../utils/validate-register";
-import { toast } from "sonner";
 import { registerUser } from "../services/register.service";
+import axios from "axios";
+import { toast } from "react-toastify";
+import { useRouter } from "next/navigation";
 
 export default function RegisterForm() {
   const [name, setName] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
+  const router = useRouter();
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    console.log("click");
-
     const isDataValid = validateRegister({ name, email, password });
 
     if (!isDataValid.valid) {
-      toast.error(isDataValid.message);
+      console.error(isDataValid.message);
 
       return;
     }
@@ -39,9 +40,22 @@ export default function RegisterForm() {
     try {
       const data = await registerUser({ name, email, password });
 
-      console.log(data);
+      if (data.success) {
+        toast(
+          "Conta criada com sucesso. Redirecionando para a página inicial.",
+          {
+            autoClose: 3000,
+          },
+        );
+
+        setTimeout(() => {
+          router.push("/");
+        }, 3100);
+      }
     } catch (error) {
-      console.log(error);
+      if (axios.isAxiosError(error)) {
+        console.log(error.response);
+      }
     }
   };
 
