@@ -32,7 +32,7 @@ export default function RegisterForm() {
     const isDataValid = validateRegister({ name, email, password });
 
     if (!isDataValid.valid) {
-      console.error(isDataValid.message);
+      toast.error(isDataValid.message);
 
       return;
     }

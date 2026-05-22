@@ -1,19 +1,14 @@
-interface Props {
-  name: string;
-  email: string;
-  password: string;
-}
-export const validateRegister = ({ name, email, password }: Props) => {
-  if (name.trim() === "" || name === undefined || name.trim().length < 1) {
-    return { valid: false, message: "Invalid name" };
+export const validateRegister = ({ name, email, password }: User) => {
+  if (name === undefined || name.trim() === "" || name.trim().length < 1) {
+    return { valid: false, message: "Nome inválido" };
   }
 
-  if (email.trim() === "" || email === undefined) {
-    return { valid: false, message: "Invalid email" };
+  if (email === undefined || email.trim() === "") {
+    return { valid: false, message: "Email inválido" };
   }
 
-  if (password.trim() === "" || password === undefined || password.length < 6) {
-    return { valid: false, message: "Invalid password" };
+  if (password === undefined || password.trim() === "" || password.length < 6) {
+    return { valid: false, message: "Senha inválida" };
   }
 
   return { valid: true, message: "Data provided OK" };

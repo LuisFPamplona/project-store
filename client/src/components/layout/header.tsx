@@ -3,11 +3,15 @@
 import { ShoppingCart, User } from "lucide-react";
 import { Input } from "../ui/input";
 import Link from "next/link";
-import UserModal from "./userModal";
-import { useState } from "react";
+import UnsignedUserModal from "./UnsignedUserModal";
+import { useEffect, useState } from "react";
+import SignedUserModal from "./SignedUserModal";
+import { useAuthStore } from "@/modules/auth/stores/auth.stores";
 
 function Header() {
   const [display, setDisplay] = useState("hidden");
+
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const handleDisplay = () => {
     if (display === "hidden") {
@@ -31,7 +35,8 @@ function Header() {
         <div className="relative" onClick={handleDisplay}>
           <User className="border-2 rounded-full border-white" color="white" />
           <div className="absolute left-[50%] translate-x-[-50%] mt-2">
-            <UserModal display={display} />
+            {!isAuthenticated && <UnsignedUserModal display={display} />}
+            {isAuthenticated && <SignedUserModal display={display} />}
           </div>
         </div>
         <ShoppingCart color="white" />

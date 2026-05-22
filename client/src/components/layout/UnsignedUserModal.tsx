@@ -8,7 +8,7 @@ interface Props {
   display: string;
 }
 
-function UserModal({ display }: Props) {
+function UnsignedUserModal({ display }: Props) {
   return (
     <Card className={`w-32 ${display}`}>
       <CardAction className="w-full flex justify-center">
@@ -23,4 +23,4 @@ function UserModal({ display }: Props) {
   );
 }
 
-export default UserModal;
+export default UnsignedUserModal;
