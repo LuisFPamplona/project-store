@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,8 +13,47 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
+import { useState } from "react";
+import { validateLogin } from "../utils/validate-login";
+import { toast } from "react-toastify";
+import { loginUser } from "../services/login.service";
+import axios from "axios";
+import { useRouter } from "next/navigation";
+import { useAuthStore } from "../stores/auth.stores";
 
 export function LoginForm() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const router = useRouter();
+
+  const login = useAuthStore((state) => state.login);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const isValid = validateLogin({ email, password });
+
+    if (!isValid.valid) {
+      toast.error(isValid.message);
+      return;
+    }
+
+    try {
+      const data = await loginUser({ email, password });
+
+      login(data.data);
+
+      toast.success(data.message, {
+        onOpen: () => router.push("/"),
+        closeOnClick: true,
+        pauseOnHover: false,
+      });
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        toast.error(error.response?.data.message);
+      }
+    }
+  };
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
@@ -25,11 +66,12 @@ export function LoginForm() {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <form>
+        <form onSubmit={(e) => handleLogin(e)}>
           <div className="flex flex-col gap-6">
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
               <Input
+                onChange={(e) => setEmail(e.target.value)}
                 id="email"
                 type="email"
                 placeholder="m@example.com"
@@ -46,13 +88,22 @@ export function LoginForm() {
                   Esqueceu a senha?
                 </a>
               </div>
-              <Input id="password" type="password" required />
+              <Input
+                id="password"
+                type="password"
+                required
+                onChange={(e) => setPassword(e.target.value)}
+              />
             </div>
           </div>
         </form>
       </CardContent>
       <CardFooter className="flex-col gap-2">
-        <Button type="submit" className="w-full">
+        <Button
+          type="submit"
+          className="w-full"
+          onClick={(e) => handleLogin(e)}
+        >
           Login
         </Button>
         <Button variant="outline" className="w-full">
