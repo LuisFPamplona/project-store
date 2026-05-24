@@ -1,5 +1,3 @@
-import { LoginRespone } from "./responses";
-
 export type AuthStore = {
   user: User | null;
   token: string | null;
@@ -7,4 +5,9 @@ export type AuthStore = {
 
   login: (data: LoginRespone) => void;
   logout: () => void;
+};
+
+export type LoginRespone = {
+  token: string;
+  user: User;
 };
