@@ -4,12 +4,15 @@ import { ShoppingCart, User } from "lucide-react";
 import { Input } from "../ui/input";
 import Link from "next/link";
 import UnsignedUserModal from "./UnsignedUserModal";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import SignedUserModal from "./SignedUserModal";
 import { useAuthStore } from "@/modules/auth/stores/auth.stores";
+import Cart from "@/modules/cart/components/cart";
+import { useRouter } from "next/navigation";
 
 function Header() {
   const [display, setDisplay] = useState("hidden");
+  const router = useRouter();
 
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
@@ -39,7 +42,10 @@ function Header() {
             {isAuthenticated && <SignedUserModal display={display} />}
           </div>
         </div>
-        <ShoppingCart color="white" />
+        {isAuthenticated && <Cart />}
+        {!isAuthenticated && (
+          <ShoppingCart color="white" onClick={() => router.push("/login")} />
+        )}
       </div>
     </div>
   );
