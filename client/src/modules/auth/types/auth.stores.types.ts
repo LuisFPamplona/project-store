@@ -5,6 +5,7 @@ export type AuthStore = {
 
   login: (data: LoginRespone) => void;
   logout: () => void;
+  restoreSession: () => void;
 };
 
 export type LoginRespone = {

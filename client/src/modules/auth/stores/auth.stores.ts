@@ -27,4 +27,19 @@ export const useAuthStore = create<AuthStore>((set) => ({
       isAuthenticated: false,
     });
   },
+
+  restoreSession: () => {
+    const token = localStorage.getItem("token");
+    const user = localStorage.getItem("user");
+
+    if (!token || !user) {
+      return;
+    }
+
+    set({
+      token,
+      user: JSON.parse(user),
+      isAuthenticated: true,
+    });
+  },
 }));
