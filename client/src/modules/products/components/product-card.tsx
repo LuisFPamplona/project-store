@@ -1,13 +1,40 @@
+"use client";
+
 import { Card, CardFooter } from "@/components/ui/card";
 import Image from "next/image";
 import { Product } from "../types/products.types";
 import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/modules/auth/stores/auth.stores";
+import { useRouter } from "next/navigation";
+import { addToCart } from "@/modules/cart/services/cart.service";
+import { useState } from "react";
+import { Spinner } from "@/components/ui/spinner";
+import { toast } from "react-toastify";
 
 type Props = {
   product: Product;
 };
 
 function ProductCard({ product }: Props) {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const router = useRouter();
+
+  const [addLoading, setAddLoading] = useState(false);
+
+  const handleAddToCart = async (id: string) => {
+    setAddLoading(true);
+
+    try {
+      const response = await addToCart(id);
+
+      if (response.success) {
+        toast.success("Produto adicionado ao carrinho", { closeOnClick: true });
+      }
+    } finally {
+      setAddLoading(false);
+    }
+  };
+
   return (
     <>
       <Card>
@@ -27,7 +54,26 @@ function ProductCard({ product }: Props) {
           </div>
         </div>
         <CardFooter className="flex justify-between">
-          <Button>Adicionar ao carrinho</Button>
+          {isAuthenticated && !addLoading && (
+            <Button
+              onClick={() => {
+                handleAddToCart(product.id);
+              }}
+            >
+              Adicionar ao carrinho
+            </Button>
+          )}
+
+          {!isAuthenticated && (
+            <Button onClick={() => router.push("/login")}>
+              Adicionar ao carrinho
+            </Button>
+          )}
+          {addLoading && (
+            <Button>
+              Adicionando <Spinner />
+            </Button>
+          )}
           <Button variant={"outline"}>Detalhes</Button>
         </CardFooter>
       </Card>

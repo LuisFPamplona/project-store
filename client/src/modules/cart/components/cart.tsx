@@ -30,10 +30,6 @@ const Cart = () => {
     };
 
     loadCart();
-  }, []);
-
-  useEffect(() => {
-    console.log(cart);
   }, [cart]);
 
   return (
