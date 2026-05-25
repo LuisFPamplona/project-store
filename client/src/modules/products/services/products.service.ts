@@ -1,18 +1,9 @@
+import { api } from "@/lib/axios";
 import { Product } from "../types/products.types";
+import { ApiResponse } from "@/shared/types/api.response";
 
-export const getProducts = async (): Promise<Product[]> => {
-  return [
-    {
-      id: "1",
-      title: "Teclado Gamer",
-      price: 299,
-      image: "https://placehold.co/400",
-    },
-    {
-      id: "2",
-      title: "Mouse Gamer",
-      price: 199,
-      image: "https://placehold.co/400",
-    },
-  ];
+export const getProducts = async (): Promise<ApiResponse<Product[]>> => {
+  const response = await api.get("/api/products");
+
+  return response.data;
 };
