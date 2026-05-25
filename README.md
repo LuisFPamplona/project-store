@@ -1,180 +1,110 @@
 # Project Store
 
-Monorepo com backend de loja online em Node.js e TypeScript. O serviço principal está em `server/` e oferece autenticação JWT, gerenciamento de produtos, carrinho, pedidos e pagamentos.
+Projeto full-stack de loja online com frontend em Next.js e backend em Express + Prisma.
 
-## Tecnologias Utilizadas
+O repositório é dividido em duas partes principais:
 
-- Node.js
-- TypeScript
-- Express.js
-- Prisma
-- PostgreSQL
-- JWT
-- bcrypt
-- Zod
-- Jest
+- `client/` — app Next.js que consome a API
+- `server/` — backend REST com autenticação, produtos, carrinho, pedidos e pagamentos
+
+## Visão Geral
+
+Este monorepo combina:
+
+- Interface de usuário moderna com React, Next.js, Tailwind e shadcn/ui
+- API backend em TypeScript com Express, Prisma, JWT, bcrypt e Zod
+- Banco de dados relacional gerenciado pelo Prisma
+- Testes unitários com Jest no backend
+
+## Estrutura do Repositório
+
+- `client/` — frontend Next.js
+- `server/` — backend Express + Prisma
+
+Cada pasta possui seu próprio `README.md` com instruções específicas.
+
+## Recursos do Projeto
+
+- Cadastro e login de usuários
+- Autenticação JWT
+- Perfil de usuário com carrinho de compras
+- Listagem e gerenciamento de produtos
+- Criação de pedidos a partir do carrinho
+- Registro de pagamentos
+- Permissões de admin para CRUD de produtos e alteração de roles
 
 ## Pré-requisitos
 
-- Node.js (versão 18 ou superior)
+- Node.js 18 ou superior
+- npm
 - PostgreSQL
-- npm ou yarn
 
-## Instalação
+## Instalação Rápida
 
-1. Clone o repositório:
-
-   ```bash
-   git clone https://github.com/LuisFPamplona/project-store.git
-   cd project-store/server
-   ```
-
-2. Instale as dependências:
-
-   ```bash
-   npm install
-   ```
-
-3. Configure as variáveis de ambiente:
-
-   ```env
-   DATABASE_URL="postgresql://username:password@localhost:5432/project_store"
-   JWT_SECRET="your_jwt_secret_key"
-   PORT=3000
-   ```
-
-4. Configure o banco de dados:
-
-   ```bash
-   npx prisma migrate dev
-   npx prisma generate
-   ```
-
-5. Execute os testes:
-
-   ```bash
-   npm test
-   ```
-
-## Uso
-
-Para iniciar o servidor em modo de desenvolvimento:
+1. Instale dependências do backend:
 
 ```bash
+cd server
+npm install
+```
+
+2. Instale dependências do frontend:
+
+```bash
+cd ../client
+npm install
+```
+
+3. Inicie o backend em uma porta diferente do frontend (por exemplo, 4000):
+
+```bash
+cd ../server
+set PORT=4000
 npm run dev
 ```
 
-O servidor estará disponível em `http://localhost:3000`
-
-## Estrutura do Projeto
-
-```
-server/
-├── src/
-│   ├── modules/
-│   │   ├── auth/
-│   │   ├── users/
-│   │   ├── products/
-│   │   ├── cart/
-│   │   ├── orders/
-│   │   └── payment/
-│   ├── middlewares/
-│   ├── lib/
-│   ├── errors/
-│   ├── enums/
-│   ├── generated/
-│   └── server.ts
-├── __tests__/
-│   ├── middlewares/
-│   └── modules/
-├── prisma/
-│   ├── schema.prisma
-│   └── migrations/
-└── package.json
-```
-
-## API Endpoints
-
-### Autenticação
-
-- `POST /api/sessions` - Login de usuário
-- `POST /api/users` - Registro de usuário
-
-### Usuários / Admin
-
-- `PATCH /api/sessions/:id/role` - Alterar role do usuário (admin)
-
-### Produtos
-
-- `GET /api/products` - Listar produtos
-- `POST /api/products` - Criar produto (admin)
-- `PATCH /api/products/:id` - Editar produto (admin)
-- `DELETE /api/products/:id` - Deletar produto (admin)
-
-### Carrinho
-
-- `GET /api/cart` - Ver carrinho do usuário
-- `POST /api/cart` - Adicionar item ao carrinho
-- `PATCH /api/cart/:id` - Atualizar item do carrinho
-- `DELETE /api/cart/:id` - Remover item do carrinho
-
-### Pedidos
-
-- `POST /api/orders` - Criar pedido a partir do carrinho
-- `GET /api/orders` - Listar pedidos do usuário
-- `GET /api/orders/:id` - Obter detalhes de um pedido
-
-### Pagamentos
-
-- `POST /api/payment/:id` - Registrar pagamento de um pedido
-
-## Scripts Disponíveis
-
-- `npm run dev` - Inicia o servidor em modo de desenvolvimento
-- `npm test` - Executa os testes
-- `npx prisma studio` - Abre o Prisma Studio
-- `npx prisma migrate dev` - Aplica migrações de desenvolvimento
-- `npx tsc --noEmit` - Verifica tipos TypeScript
-
-## Arquitetura
-
-O projeto segue uma arquitetura modular, onde cada domínio é isolado em um módulo contendo:
-
-- Controllers: tratamento de requisições HTTP
-- Services: lógica de negócio
-- Routes: definição das rotas
-- Schemas: validação de entrada com Zod
-
-Isso facilita manutenção, testabilidade e escalabilidade.
-
-## Autenticação
-
-A API utiliza JWT para autenticação. Usuários podem ter roles `USER` ou `ADMIN`.
-
-## Testes
-
-Os testes são organizados na pasta `__tests__/` e cobrem `modules/` e `middlewares/`.
-
-Para executar apenas os testes de um módulo específico:
+4. Inicie o frontend apontando para a API:
 
 ```bash
-npx jest __tests__/modules/auth/
+cd ../client
+set NEXT_PUBLIC_API_URL=http://localhost:4000
+npm run dev
 ```
 
-## Contribuição
+5. Abra o app em `http://localhost:3000`
 
-1. Fork o projeto
-2. Crie uma branch para sua feature (`git checkout -b feature/nova-feature`)
-3. Commit suas mudanças (`git commit -m 'Adiciona nova feature'`)
-4. Push para a branch (`git push origin feature/nova-feature`)
-5. Abra um Pull Request
+> O backend também fica acessível em `http://localhost:4000` se usado como exemplo.
+
+## Variáveis de Ambiente
+
+### Backend
+
+- `DATABASE_URL` — URL de conexão com PostgreSQL
+- `JWT_SECRET` — chave secreta para gerar tokens
+- `PORT` — porta do servidor Express (padrão `3000`)
+
+### Frontend
+
+- `NEXT_PUBLIC_API_URL` — URL base para a API do backend
+
+## Como Usar
+
+1. Configure o banco de dados com Prisma:
+
+```bash
+cd server
+npx prisma migrate dev
+```
+
+2. Inicie o backend e o frontend separadamente.
+
+3. Acesse `http://localhost:3000` no navegador.
+
+## Links Úteis
+
+- `client/README.md` — instruções do frontend
+- `server/README.md` — instruções do backend
 
 ## Licença
 
-Este projeto está sob a licença ISC.
-
-## Contato
-
-Luis Pamplona - [GitHub](https://github.com/LuisFPamplona)
-
-Link do projeto: https://github.com/LuisFPamplona/project-store
+Projeto sem licença definida no repositório.

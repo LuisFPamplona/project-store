@@ -1,181 +1,136 @@
-# Project Store - Server
+# Project Store — Server
 
-Um servidor backend para uma loja online construído com Node.js, TypeScript, Express e Prisma.
+Backend REST para a loja online, construído com Node.js, TypeScript, Express e Prisma.
 
-## 🚀 Tecnologias Utilizadas
+## O que ele faz
 
-- **Node.js** - Runtime JavaScript
-- **TypeScript** - Superset tipado do JavaScript
-- **Express.js** - Framework web para Node.js
-- **Prisma** - ORM para banco de dados
-- **JWT** - Autenticação baseada em tokens
-- **bcrypt** - Hashing de senhas
-- **Jest** - Framework de testes
+O servidor oferece:
 
-## 📁 Estrutura do Projeto
+- Autenticação JWT
+- Registro e login de usuários
+- CRUD de produtos com permissão de admin
+- Gerenciamento de carrinho
+- Criação de pedidos a partir do carrinho
+- Registro de pagamentos
+- Validação de dados com Zod
+- Tratamento de erros centralizado
 
-```
-src/
-├── errors/
-│   ├── AppError.ts
-│   └── errorHandler.ts
-├── lib/
-│   └── prisma.ts
-├── middlewares/
-│   ├── adminMiddleware.ts
-│   ├── authMiddleware.ts
-│   └── validateBody.ts
-├── modules/
-│   ├── auth/
-│   ├── users/
-│   ├── products/
-│   ├── cart/
-│   ├── orders/
-│   └── payment/
-└── server.ts
-```
+## Tecnologias
 
-## 🏗️ Arquitetura
+- Node.js
+- TypeScript
+- Express
+- Prisma
+- PostgreSQL
+- JWT
+- bcrypt
+- Zod
+- Jest
 
-### Padrões Implementados
+## Pré-requisitos
 
-#### ✅ Tratamento de Erros Centralizado
+- Node.js 18 ou superior
+- npm
+- PostgreSQL
 
-- **Error Handler Global**: Todos os erros são tratados por um middleware centralizado
-- **AppError Customizada**: Classe para erros de negócio com status codes específicos
-- **Controllers Limpos**: Sem try/catch nos controllers, que delegam validação e erro ao middleware
-
-#### ✅ Separação de Responsabilidades
-
-- **Controllers**: Recebem requisições, chamam services e retornam respostas
-- **Services**: Contêm lógica de negócio
-- **Middlewares**: Autenticação, validação e autorização
-- **Prisma**: Acesso ao banco e models
-
-#### ✅ Segurança
-
-- **JWT**: Autenticação de token
-- **bcrypt**: Hashing de senhas
-- **Zod**: Validação de dados de entrada
-- **Middlewares**: Protegem rotas privadas e de administração
-
-## 🔧 Instalação e Configuração
-
-### Pré-requisitos
-
-- Node.js (versão 18 ou superior)
-- npm ou yarn
-- PostgreSQL (ou outro banco suportado pelo Prisma)
-
-### Instalação
-
-1. Clone o repositório:
+## Instalação
 
 ```bash
-git clone <repository-url>
-cd project-store/server
-```
-
-2. Instale as dependências:
-
-```bash
+cd server
 npm install
 ```
 
-3. Configure as variáveis de ambiente:
+## Configuração
 
-```bash
-cp .env.example .env
-# Edite o .env com suas configurações
+Defina as variáveis de ambiente necessárias:
+
+- `DATABASE_URL` — conexão com PostgreSQL
+- `JWT_SECRET` — chave de assinatura do token
+- `PORT` — porta do servidor (padrão `3000`)
+
+Exemplo no PowerShell:
+
+```powershell
+$env:DATABASE_URL = "postgresql://user:password@localhost:5432/project_store"
+$env:JWT_SECRET = "your_jwt_secret_key"
+$env:PORT = "4000"
 ```
 
-4. Execute as migrações do banco:
+## Banco de Dados
+
+Execute as migrações:
 
 ```bash
 npx prisma migrate dev
 ```
 
-5. Inicie o servidor:
+## Execução
 
 ```bash
 npm run dev
 ```
 
-## 🧪 Testes
+O servidor será acessível em `http://localhost:<PORT>`.
 
-Execute os testes com:
+## Testes
 
 ```bash
 npm test
 ```
 
-## 📡 API Endpoints
+## Estrutura Principal
+
+- `src/server.ts` — inicialização do Express
+- `src/modules/auth` — autenticação
+- `src/modules/users` — gerenciamento de usuários
+- `src/modules/products` — produtos
+- `src/modules/cart` — carrinho
+- `src/modules/orders` — pedidos
+- `src/modules/payment` — pagamentos
+- `src/middlewares` — autenticação, autorização e validação
+- `src/lib/prisma.ts` — cliente Prisma
+- `src/errors` — tratamento de erros
+- `__tests__/` — testes unitários
+
+## Endpoints
 
 ### Autenticação
 
-- `POST /api/sessions` - Login de usuário
-- `POST /api/users` - Registro de usuário
+- `POST /api/sessions` — login
+- `POST /api/users` — registro
 
-### Produtos (requer autenticação)
+### Produtos
 
-- `GET /api/products` - Listar produtos
-- `POST /api/products` - Criar produto (admin)
-- `PATCH /api/products/:id` - Editar produto (admin)
-- `DELETE /api/products/:id` - Deletar produto (admin)
+- `GET /api/products`
+- `POST /api/products` — admin
+- `PATCH /api/products/:id` — admin
+- `DELETE /api/products/:id` — admin
 
-### Carrinho (requer autenticação)
+### Carrinho
 
-- `GET /api/cart` - Ver carrinho do usuário
-- `POST /api/cart` - Adicionar item ao carrinho
-- `PATCH /api/cart/:id` - Atualizar item do carrinho
-- `DELETE /api/cart/:id` - Remover item do carrinho
+- `GET /api/cart`
+- `POST /api/cart`
+- `PATCH /api/cart/:id`
+- `DELETE /api/cart/:id`
 
-### Pedidos (Orders) (requer autenticação)
+### Pedidos
 
-- `POST /api/orders` - Criar pedido a partir do carrinho do usuário
-- `GET /api/orders` - Listar pedidos do usuário
-- `GET /api/orders/:id` - Obter detalhes de um pedido
+- `POST /api/orders`
+- `GET /api/orders`
+- `GET /api/orders/:id`
 
-### Pagamentos (Payment) (requer autenticação)
+### Pagamentos
 
-- `POST /api/payment/:id` - Registrar/confirmar pagamento de um pedido
+- `POST /api/payment/:id`
 
-### Usuários / Admin
+### Admin
 
-- `PATCH /api/sessions/:id/role` - Alterar role do usuário (admin)
+- `PATCH /api/sessions/:id/role`
 
-## 🔒 Autenticação e Autorização
+## Observação
 
-- **JWT Tokens**: Autenticação baseada em tokens
-- **Roles**: Sistema de permissões (USER, ADMIN)
-- **Middlewares**: Proteção automática de rotas
+O backend permite requisições vindas de `http://localhost:3000` via CORS. Ao desenvolver localmente, rode o backend em outra porta, como `4000`.
 
-## 🗄️ Banco de Dados
+## Licença
 
-O projeto utiliza Prisma ORM com PostgreSQL. As tabelas principais incluem:
-
-- Users
-- Products
-- Carts
-- CartItems
-- Orders
-- Payments
-
-## 🚀 Melhorias Recentes
-
-- ✅ Implementação dos módulos `orders` e `payment`
-- ✅ Migrações Prisma adicionadas para `Order.status`
-- ✅ Cobertura de testes para `modules/` e `middlewares/`
-- ✅ Tratamento de erros centralizado e validação com Zod
-
-## 🤝 Contribuição
-
-1. Fork o projeto
-2. Crie uma branch para sua feature (`git checkout -b feature/nova-feature`)
-3. Commit suas mudanças (`git commit -am 'Adiciona nova feature'`)
-4. Push para a branch (`git push origin feature/nova-feature`)
-5. Abra um Pull Request
-
-## 📝 Licença
-
-Este projeto está sob a licença MIT.
+Licença ISC.
