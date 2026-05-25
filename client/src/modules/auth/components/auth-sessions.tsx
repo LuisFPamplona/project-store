@@ -1,5 +1,3 @@
-// app/auth-session.tsx
-
 "use client";
 
 import { useEffect } from "react";
