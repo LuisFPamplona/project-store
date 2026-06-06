@@ -4,25 +4,35 @@ import { ShoppingCart, User } from "lucide-react";
 import { Input } from "../ui/input";
 import Link from "next/link";
 import UnsignedUserModal from "./UnsignedUserModal";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SignedUserModal from "./SignedUserModal";
-import { useAuthStore } from "@/modules/auth/stores/auth.stores";
 import Cart from "@/modules/cart/components/cart";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/modules/auth/hooks/useAuth";
 
 function Header() {
   const [display, setDisplay] = useState("hidden");
   const router = useRouter();
-
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const { isAuthenticated } = useAuth();
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
 
   const handleDisplay = () => {
-    if (display === "hidden") {
-      setDisplay("");
-    } else {
-      setDisplay("hidden");
-    }
+    setDisplay((current) => (current === "hidden" ? "" : "hidden"));
   };
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (!wrapperRef.current) return;
+      if (!wrapperRef.current.contains(event.target as Node)) {
+        setDisplay("hidden");
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, []);
 
   return (
     <div className="w-full h-22 bg-black flex justify-center gap-32 items-center">
@@ -35,8 +45,10 @@ function Header() {
         <Input className="w-2xl h-12 bg-white text-lg" />
       </div>
       <div className="flex gap-6">
-        <div className="relative" onClick={handleDisplay}>
-          <User className="border-2 rounded-full border-white" color="white" />
+        <div className="relative" ref={wrapperRef}>
+          <div onClick={handleDisplay}>
+            <User className="border-2 rounded-full border-white" color="white" />
+          </div>
           <div className="absolute left-[50%] translate-x-[-50%] mt-2">
             {!isAuthenticated && <UnsignedUserModal display={display} />}
             {isAuthenticated && <SignedUserModal display={display} />}

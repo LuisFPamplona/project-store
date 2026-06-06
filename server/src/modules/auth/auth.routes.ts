@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { login } from "./auth.controller";
+import { authMe, login, logout } from "./auth.controller";
 import { validateBody } from "../../middlewares/validateBody";
 import { loginUserSchema } from "./auth.schema";
 import { updateUserRoleSchema, updateUserSchema } from "../users/user.schema";
@@ -10,6 +10,10 @@ import { changeUserRole } from "../users/user.controller";
 const router = Router();
 
 router.post("/", validateBody(loginUserSchema), login);
+
+router.get("/me", authMiddleware, authMe);
+
+router.post("/logout", authMiddleware, logout);
 
 router.patch("/:id", authMiddleware, validateBody(updateUserSchema));
 

@@ -19,14 +19,13 @@ import { toast } from "react-toastify";
 import { loginUser } from "../services/login.service";
 import axios from "axios";
 import { useRouter } from "next/navigation";
-import { useAuthStore } from "../stores/auth.stores";
+import { useAuth } from "../hooks/useAuth";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const router = useRouter();
-
-  const login = useAuthStore((state) => state.login);
+  const { loadUser } = useAuth();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,19 +37,21 @@ export function LoginForm() {
       return;
     }
 
-    try {
-      const data = await loginUser({ email, password });
+    const data = await loginUser({ email, password });
 
-      login(data.data);
+    if (data.success) {
+      try {
+        await loadUser();
 
-      toast.success(data.message, {
-        onOpen: () => router.push("/"),
-        closeOnClick: true,
-        pauseOnHover: false,
-      });
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        toast.error(error.response?.data.message);
+        toast.success(data.message, {
+          onOpen: () => router.push("/"),
+          closeOnClick: true,
+          pauseOnHover: false,
+        });
+      } catch (error) {
+        if (axios.isAxiosError(error)) {
+          toast.error(error.response?.data.message);
+        }
       }
     }
   };

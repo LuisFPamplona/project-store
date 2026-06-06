@@ -67,7 +67,13 @@ export const loginService = async (email: string, password: string) => {
   }
 
   const token = jwt.sign(
-    { id: user.id, email: user.email, role: user.role, cartId: user.cart.id },
+    {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      cartId: user.cart.id,
+    },
     getJwtSecret(),
     {
       expiresIn: "1h",

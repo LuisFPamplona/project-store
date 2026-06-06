@@ -7,13 +7,12 @@ export const authMiddleware = (
   res: Response,
   next: NextFunction,
 ) => {
-  const authHeader = req.headers.authorization;
+  const token = req.cookies.token;
 
-  if (!authHeader) {
+  if (!token) {
     throw new AppError("No token provided", 401);
   }
 
-  const token = authHeader.split(" ")[1];
   const JWT_SECRET = process.env.JWT_SECRET;
 
   if (!JWT_SECRET) {
